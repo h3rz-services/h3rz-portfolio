@@ -13,7 +13,8 @@ const shapes = {
   sound: '<path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.5 5.5q2 2.5 0 5M12.5 3.500q3.5 4.5 0 9" fill="none" stroke="currentColor" stroke-width="1.4"/>',
   image: '<path d="M2 3h12v10H2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m3 12 3.5-4.500L9 10l2-2 2 4z" fill="currentColor"/>',
   style: '<path d="M2 5h12M2 11h12" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="5" r="2" fill="currentColor"/><circle cx="6" cy="11" r="2" fill="currentColor"/>',
-  textbutton: '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 6h7M4.5 9h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>'
+  textbutton: '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 6h7M4.5 9h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+  textlabel: '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 5.5h8M4 8h8M4 10.5h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>'
 };
 
 function buildTree(text) {
