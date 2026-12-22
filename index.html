@@ -158,8 +158,8 @@ dialog::backdrop { background: #080a08bc; backdrop-filter: blur(5px); }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
 
-.icon-art { display: grid; place-items: center; }
-.icon-art img { width: auto; height: 52%; object-fit: contain; }
+.icon-art { position: relative; }
+.icon-art img { position: absolute; top: 23%; left: 0; width: 100%; height: 54%; object-fit: contain; }
 .gui-art { background: radial-gradient(ellipse at 70% 20%, #546bb2, #202641 72%); }
 .atlas-art { background: radial-gradient(ellipse at 55% 38%, #53672c, #202819 70%); }
 .bio p + p { margin-top: 12px; }
@@ -178,10 +178,14 @@ dialog::backdrop { background: #080a08bc; backdrop-filter: blur(5px); }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .tabs button { cursor: pointer; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; }
 .tabs button[aria-pressed="true"] { background: var(--lime); border-color: var(--lime); color: #17200c; }
-.dialog-media { display: grid; place-items: center; min-height: 220px; margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; background: #10120f; overflow: hidden; }
+.dialog-media { display: grid; place-items: center; min-height: 220px; margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; background: #10120f; }
 .dialog-media video { display: block; width: 100%; max-height: 55vh; }
 .dialog-media iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
-.dialog-media img { display: block; max-width: 100%; height: auto; padding: 12px; }
+.zoom { position: relative; margin: 12px; max-width: calc(100% - 24px); cursor: crosshair; touch-action: none; }
+.zoom img { display: block; max-width: 100%; height: auto; }
+.lens { position: absolute; display: none; width: 180px; height: 180px; border: 2px solid var(--lime); border-radius: 50%; background-color: #1a1b20; background-repeat: no-repeat; box-shadow: 0 10px 30px #000a; pointer-events: none; z-index: 2; }
+.dialog-copy .zoom-hint { margin-top: 8px; color: var(--muted); font-size: 12px; text-align: center; max-width: none; }
+.project-note { color: var(--muted); font-size: 15px; line-height: 1.6; margin-bottom: 22px; }
 .dialog-media p { padding: 24px; text-align: center; }
 .contact-links svg { width: 15px; height: 15px; margin-left: 8px; vertical-align: -2px; color: var(--lime); }
 
@@ -212,6 +216,44 @@ const dialog = document.querySelector('#project-dialog');
 const media = document.querySelector('#dialog-media');
 const tabs = document.querySelector('#dialog-tabs');
 
+// Explorer görseli için büyüteç
+function magnifier(src, alt) {
+  const ZOOM = 2.2;
+  const box = document.createElement('div');
+  const img = document.createElement('img');
+  const lens = document.createElement('div');
+  box.className = 'zoom';
+  lens.className = 'lens';
+  img.src = src;
+  img.alt = alt;
+  img.draggable = false;
+  lens.style.backgroundImage = 'url("' + src + '")';
+  box.append(img, lens);
+
+  function move(event) {
+    const r = img.getBoundingClientRect();
+    const area = media.getBoundingClientRect();
+    const x = Math.min(Math.max(event.clientX - r.left, 0), r.width);
+    const y = Math.min(Math.max(event.clientY - r.top, 0), r.height);
+    lens.style.display = 'block';
+    const size = lens.offsetWidth;
+    const inner = lens.clientWidth / 2;
+    // Dokunmatikte mercek parmağın üstünde durur
+    const lift = event.pointerType === 'touch' ? size * 0.75 : 0;
+    const left = Math.min(Math.max(x - size / 2, area.left - r.left), area.right - r.left - size);
+    lens.style.left = left + 'px';
+    lens.style.top = (y - size / 2 - lift) + 'px';
+    lens.style.backgroundSize = (r.width * ZOOM) + 'px ' + (r.height * ZOOM) + 'px';
+    lens.style.backgroundPosition = (inner - x * ZOOM) + 'px ' + (inner - y * ZOOM) + 'px';
+  }
+  const hide = () => { lens.style.display = 'none'; };
+  box.addEventListener('pointermove', move);
+  box.addEventListener('pointerdown', move);
+  box.addEventListener('pointerleave', hide);
+  box.addEventListener('pointercancel', hide);
+  return box;
+}
+
 function show(project, key) {
   tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.key === key));
   const src = project[key];
@@ -223,9 +265,7 @@ function show(project, key) {
     el.title = project.title + ' ' + labels[key];
     el.allow = 'fullscreen; encrypted-media; picture-in-picture';
   } else if (key === 'explorer') {
-    el = document.createElement('img');
-    el.src = src;
-    el.alt = project.title + ' Explorer structure';
+    el = magnifier(src, project.title + ' Explorer structure');
   } else {
     el = document.createElement('video');
     el.controls = true;
@@ -239,6 +279,7 @@ function show(project, key) {
     el.src = src;
   }
   media.replaceChildren(el);
+  document.querySelector('#zoom-hint').hidden = key !== 'explorer';
 }
 
 document.querySelectorAll('[data-project]').forEach(card => {
@@ -301,6 +342,7 @@ dialog.addEventListener('close', () => media.replaceChildren());
         <div><div class="eyebrow section-kicker"><span class="index-mark">01</span> / WORK</div><h2 id="projects-title">Projects<span class="accent">.</span></h2></div>
         <span class="count">02 PROJECTS</span>
       </div>
+      <p class="project-note">Most of my projects are hobby work, so I don't usually save them or record videos. These are a selection.</p>
       <div class="project-grid">
         <button class="project-card" data-project="atlas" type="button">
           <span class="card-image icon-art atlas-art"><img src="assets/atlas-icon.webp" alt=""></span>
@@ -316,7 +358,7 @@ dialog.addEventListener('close', () => media.replaceChildren());
       <div class="eyebrow section-kicker"><span class="index-mark">02</span> / ABOUT</div>
       <div class="about-grid"><h2 id="about-title">I'm H3RZ<span class="accent">.</span></h2>
         <div class="bio">
-          <p>I'm a 20-year-old independent developer from Türkiye interested in software engineering, system architecture, and technology.</p>
+          <p>I'm a 14-year-old independent developer from Türkiye interested in software engineering, system architecture, and technology. I have been coding for 4 years.</p>
           <p>My primary development environment is Roblox, where I work with Luau. I enjoy building complex systems, exploring how technologies work internally, and finding efficient solutions to challenging problems.</p>
           <p>I value modularity, clean code, efficient implementations, and well-designed APIs. I'm always exploring new technologies and expanding my knowledge.</p>
           <div class="timeline"><div><strong>2018</strong><span>Started playing Roblox</span></div><div><strong>2022</strong><span>Started coding</span></div></div>
@@ -339,7 +381,7 @@ dialog.addEventListener('close', () => media.replaceChildren());
   <dialog id="project-dialog" aria-labelledby="dialog-title">
     <div class="dialog-inner">
       <button class="dialog-close" type="button" aria-label="Close">×</button>
-      <div class="dialog-copy"><div class="eyebrow" id="dialog-tag"></div><h2 id="dialog-title"></h2><p id="dialog-description"></p><div class="tabs" id="dialog-tabs"></div><div id="dialog-media" class="dialog-media"></div></div>
+      <div class="dialog-copy"><div class="eyebrow" id="dialog-tag"></div><h2 id="dialog-title"></h2><p id="dialog-description"></p><div class="tabs" id="dialog-tabs"></div><div id="dialog-media" class="dialog-media"></div><p class="zoom-hint" id="zoom-hint" hidden>Hover or touch the image to zoom.</p></div>
     </div>
   </dialog>
 </body>
