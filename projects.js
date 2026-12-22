@@ -82,13 +82,13 @@ UI:frame
     Size:style
     Settings:frame
       Ratio:style
-      Trigger:script
+      Trigger:textbutton
       IconImage:image
     Shop:frame
       Ratio:style
-      Trigger:script
+      Trigger:textbutton
       IconImage:image
   Tile:image
-  Hover:script`
+  Hover:textlabel`
   }
 ];
