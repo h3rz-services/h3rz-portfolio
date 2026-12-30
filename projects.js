@@ -1,7 +1,8 @@
 // Yeni proje eklemek için listeye yeni bir obje ekle.
-//   videos:   sekme adı -> YouTube linki ya da dosya yolu (assets/...mp4)
+//   videos:   sekme adı -> YouTube linki ya da dosya yolu (assets/...)
 //   explorer: Roblox Explorer ağacı. Her seviye 2 boşluk, sonda ":tür".
-//             Türler: folder, module, script, frame, sound, image, style
+//             Türler: folder, module, script, localscript, modulescript, part,
+//             frame, sound, image, style. Devre dışı öğeler için türe "-disabled" ekle.
 const projects = [
   {
     id: 'atlas',
@@ -82,13 +83,33 @@ UI:frame
     Size:style
     Settings:frame
       Ratio:style
-      Trigger:textbutton
+      Trigger:script
       IconImage:image
     Shop:frame
       Ratio:style
-      Trigger:textbutton
+      Trigger:script
       IconImage:image
   Tile:image
-  Hover:textlabel`
+  Hover:script`
+  },
+  {
+    id: 'video-player',
+    title: 'Video Player',
+    description: '720p 25 FPS Video Player using AudioStreamWriter and EditableImage.',
+    icon: 'assets/video-player-icon.webp',
+    color: '#dce8ff',
+    videos: {
+      Showcase: 'assets/My%20video.webm'
+    },
+    explorer: `
+Player:folder
+  PhotoPlayer:localscript-disabled
+  StreamPlayer:localscript-disabled
+    Worker:localscript-disabled
+  VideoController:localscript
+  ScreenMode:modulescript
+  VideoCache:modulescript
+  VideoPart:part
+VideoServer:script`
   }
 ];

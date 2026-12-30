@@ -13,8 +13,9 @@ const shapes = {
   sound: '<path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.5 5.5q2 2.5 0 5M12.5 3.500q3.5 4.5 0 9" fill="none" stroke="currentColor" stroke-width="1.4"/>',
   image: '<path d="M2 3h12v10H2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m3 12 3.5-4.500L9 10l2-2 2 4z" fill="currentColor"/>',
   style: '<path d="M2 5h12M2 11h12" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="5" r="2" fill="currentColor"/><circle cx="6" cy="11" r="2" fill="currentColor"/>',
-  textbutton: '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 6h7M4.5 9h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
-  textlabel: '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 5.5h8M4 8h8M4 10.5h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>'
+  localscript: '<path d="M3 1.5h10v13H3z" fill="currentColor"/><path d="M5.5 5h5M5.5 8h5M5.5 11h3" stroke="#0f1218" stroke-width="1.4"/><path d="m1.5 5 1.5 1.5-1.5 1.5" fill="none" stroke="currentColor" stroke-width="1"/>',
+  modulescript: '<path d="M3 1.5h10v13H3z" fill="currentColor"/><path d="M5.5 5h5M5.5 8h5M5.5 11h3" stroke="#0f1218" stroke-width="1.4"/>',
+  part: '<path d="m8 1.5 6 3.25v6.5L8 14.5l-6-3.25v-6.5z" fill="currentColor"/><path d="m2 4.75 6 3.5 6-3.5M8 8.25v6.25" fill="none" stroke="#0f1218" stroke-width="1"/>'
 };
 
 function buildTree(text) {
@@ -23,7 +24,14 @@ function buildTree(text) {
   for (const line of text.split('\n').filter(l => l.trim())) {
     const depth = line.search(/\S/) / 2;
     const cut = line.lastIndexOf(':');
-    const item = { name: line.slice(0, cut).trim(), type: line.slice(cut + 1).trim(), children: [] };
+    const rawType = line.slice(cut + 1).trim();
+    const disabled = rawType.endsWith('-disabled');
+    const item = {
+      name: line.slice(0, cut).trim(),
+      type: disabled ? rawType.slice(0, -'-disabled'.length) : rawType,
+      disabled,
+      children: []
+    };
     stack[depth].children.push(item);
     stack[depth + 1] = item;
   }
@@ -31,6 +39,7 @@ function buildTree(text) {
     const node = make(tag, { className: 'node' });
     node.innerHTML = `<svg class="${item.type}" viewBox="0 0 16 16" aria-hidden="true">${shapes[item.type] || ''}</svg>`;
     node.append(item.name);
+    if (item.disabled) node.append(make('span', { className: 'node-state', textContent: 'Disabled' }));
     return node;
   };
   const list = items => make('ul', {}, ...items.map(item => make('li', {}, item.children.length

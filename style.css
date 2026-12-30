@@ -100,8 +100,11 @@ summary.node::before { border: solid var(--muted); border-width: 0 1.5px 1.5px 0
 details[open] > summary.node::before { transform: rotate(45deg) translate(-1px, -1px); }
 summary.node:hover { background: #1b212c; }
 .node svg { flex: none; width: 16px; height: 16px; }
-.folder { color: #f0b44c; } .module { color: #e0787c; } .script { color: #62b5f5; }
+.folder { color: #f0b44c; } .module, .modulescript { color: #e0787c; } .script { color: #fff; }
 .frame { color: #f0b44c; } .sound { color: #f2706f; } .image { color: #4fc878; } .style { color: #d3d9e4; }
+.localscript { color: #62b5f5; } .part { color: #c58af9; }
+.node-state { color: var(--muted); font-size: .75rem; }
+.node:has(.node-state) { opacity: .65; }
 
 /* Hakkında */
 .lead { font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.35; letter-spacing: -.025em; font-weight: 500; max-width: 24em; }
