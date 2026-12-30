@@ -95,7 +95,7 @@ UI:frame
   {
     id: 'video-player',
     title: 'Video Player',
-    description: '720p 25 FPS Video Player using AudioStreamWriter and EditableImage.',
+    description: '720p 25 FPS Video Player in Roblox using AudioStreamWriter and EditableImage.',
     icon: 'assets/video-player-icon.webp',
     color: '#dce8ff',
     videos: {
